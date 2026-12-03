@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraMD Test Sandbox Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen flex flex-col p-4">
+
+    <header class="bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between mb-4 shadow-xs">
+        <div class="flex items-center space-x-3">
+            <span class="text-xl">🩺</span>
+            <div>
+                <h1 class="text-base font-bold text-slate-900">AuraMD Test Sandbox</h1>
+                <p class="text-xs text-emerald-600 font-semibold flex items-center">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500 inline-block mr-1.5 animate-pulse"></span>
+                    Live Local Claude Code Plugin Workspace Unlocked
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-hidden">
+        <!-- Controls Column -->
+        <main class="bg-white border border-slate-200 rounded-xl p-4 overflow-y-auto space-y-4 shadow-xs">
+            <h2 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Patient Parameters</h2>
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Age</label>
+                    <input type="number" id="age" value="68" oninput="runAnalysis()" class="w-full border border-slate-200 rounded-md p-1 text-sm focus:outline-blue-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Wt (kg)</label>
+                    <input type="number" id="weight" value="60" oninput="runAnalysis()" class="w-full border border-slate-200 rounded-md p-1 text-sm focus:outline-blue-500">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Creatinine</label>
+                    <input type="number" id="creatinine" value="1.2" step="0.1" oninput="runAnalysis()" class="w-full border border-slate-200 rounded-md p-1 text-sm focus:outline-blue-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Biological Sex</label>
+                    <select id="sex" onchange="runAnalysis()" class="w-full border border-slate-200 rounded-md p-1 bg-white text-sm focus:outline-blue-500">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Medication Profile</label>
+                    <select id="drug" onchange="runAnalysis()" class="w-full border border-slate-200 rounded-md p-1 bg-white text-sm font-semibold text-blue-600 focus:outline-blue-500">
+                        <option value="meropenem">Meropenem (1g q8h)</option>
+                        <option value="piperacillin">Piperacillin/Tazobactam (4.5g q6h)</option>
+                        <option value="levofloxacin">Levofloxacin (750mg q24h)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <hr class="border-slate-100">
+            
+            <div class="space-y-2">
+                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Dynamic Range Simulation Matrix</h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Min Creatinine</label>
+                        <input type="number" id="minCr" value="0.8" step="0.1" oninput="runAnalysis()" class="w-full border border-slate-200 rounded-md p-1 text-xs">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Max Creatinine</label>
+                        <input type="number" id="maxCr" value="2.4" step="0.1" oninput="runAnalysis()" class="w-full border border-slate-200 rounded-md p-1 text-xs">
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Calculations Column -->
+        <aside class="bg-slate-100 border border-slate-200 rounded-xl p-4 overflow-y-auto space-y-4 shadow-xs flex flex-col justify-between">
+            <div class="space-y-4">
+                <div class="bg-white border border-slate-100 p-3 rounded-lg text-center shadow-2xs">
+                    <span class="text-[9px] uppercase font-bold text-slate-400 block mb-0.5">Calculated Clearances</span>
+                    <div class="text-2xl font-black text-slate-800"><span id="outCrCl">45.83</span> <span class="text-xs font-normal text-slate-400">mL/min</span></div>
+                    <span id="outTier" class="text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1 bg-amber-100 text-amber-800">Moderate Impairment</span>
+                </div>
+
+                <div class="bg-white p-3 rounded-lg text-xs space-y-1 border border-slate-100">
+                    <span class="font-bold text-slate-800 block border-b border-slate-100 pb-1 mb-1">Adjusted Target Recs:</span>
+                    <div class="flex justify-between"><span>Dose:</span><span id="outDose" class="font-bold text-blue-700">-</span></div>
+                    <div class="flex justify-between"><span>Interval:</span><span id="outInterval" class="font-bold text-blue-700">-</span></div>
+                </div>
+                
+                <div class="bg-white p-3 rounded-lg text-xs space-y-2 border border-slate-100">
+                    <span class="font-bold text-slate-800 block border-b border-slate-100 pb-1">Simulated Range Prediction Matrix</span>
+                    <table class="w-full text-left text-[11px] border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                                <th class="p-1">Cr</th>
+                                <th class="p-1">CrCl</th>
+                                <th class="p-1">Regimen Rec</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rangeTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p class="text-[9px] text-slate-400 leading-tight text-center bg-white/50 border border-slate-200/50 p-2 rounded-md">
+                <strong>CLAUDE CODE PLUGIN ENVIRONMENT:</strong> Optimized for development testing workflows inside the codebase workspace.
+            </p>
+        </aside>
+    </div>
+
+    <script>
+        function runAnalysis() {
+            const age = parseInt(document.getElementById('age').value) || 68;
+            const weight = parseFloat(document.getElementById('weight').value) || 60;
+            const creatinine = parseFloat(document.getElementById('creatinine').value) || 1.2;
+            const sex = document.getElementById('sex').value;
+            const drug = document.getElementById('drug').value;
+
+            function calculateSingleCrCl(a, w, c, s) {
+                let crcl = ((140 - a) * w) / (72 * c);
+                if (s === 'female') crcl *= 0.85;
+                return crcl;
+            }
+
+            function getDosingRegimen(crclVal, d) {
+                if (d === 'meropenem') {
+                    if (crclVal > 50) return { dose: "1g", interval: "q8h", tier: "Normal Function", color: "bg-emerald-100 text-emerald-800" };
+                    if (crclVal >= 25) return { dose: "1g", interval: "q12h", tier: "Moderate Impairment", color: "bg-amber-100 text-amber-800" };
+                    return { dose: "500mg", interval: "q24h", tier: "Severe Impairment", color: "bg-rose-100 text-rose-800" };
+                } else if (d === 'piperacillin') {
+                    if (crclVal > 40) return { dose: "4.5g", interval: "q6h", tier: "Normal Function", color: "bg-emerald-100 text-emerald-800" };
+                    if (crclVal >= 20) return { dose: "3.375g", interval: "q6h", tier: "Moderate Impairment", color: "bg-amber-100 text-amber-800" };
+                    return { dose: "2.25g", interval: "q8h", tier: "Severe Impairment", color: "bg-rose-100 text-rose-800" };
+                } else {
+                    if (crclVal > 50) return { dose: "750mg", interval: "q24h", tier: "Normal Function", color: "bg-emerald-100 text-emerald-800" };
+                    return { dose: "750mg load, then 500mg", interval: "q48h", tier: "Moderate Impairment", color: "bg-amber-100 text-amber-800" };
+                }
+            }
+
+            const currentCrCl = calculateSingleCrCl(age, weight, creatinine, sex);
+            const currentRegimen = getDosingRegimen(currentCrCl, drug);
+
+            document.getElementById('outCrCl').innerText = currentCrCl.toFixed(2);
+            document.getElementById('outTier').innerText = currentRegimen.tier;
+            document.getElementById('outTier').className = "text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1 " + currentRegimen.color;
+            document.getElementById('outDose').innerText = currentRegimen.dose;
+            document.getElementById('outInterval').innerText = currentRegimen.interval;
+
+            // Generate prediction grid
+            const minCr = parseFloat(document.getElementById('minCr').value) || 0.8;
+            const maxCr = parseFloat(document.getElementById('maxCr').value) || 2.4;
+            const tableBody = document.getElementById('rangeTableBody');
+            tableBody.innerHTML = "";
+
+            for (let cr = minCr; cr <= maxCr + 0.05; cr += 0.4) {
+                let checkCr = parseFloat(cr.toFixed(1));
+                let checkCrCl = calculateSingleCrCl(age, weight, checkCr, sex);
+                let checkReg = getDosingRegimen(checkCrCl, drug);
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-1 font-semibold">${checkCr}</td>
+                        <td class="p-1">${checkCrCl.toFixed(1)}</td>
+                        <td class="p-1 text-blue-700 font-bold">${checkReg.dose} ${checkReg.interval}</td>
+                    </tr>
+                `;
+            }
+        }
+
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            if(params.has('age')) document.getElementById('age').value = params.get('age');
+            if(params.has('weight')) document.getElementById('weight').value = params.get('weight');
+            if(params.has('creatinine')) document.getElementById('creatinine').value = params.get('creatinine');
+            if(params.has('sex')) document.getElementById('sex').value = params.get('sex');
+            if(params.has('drug')) document.getElementById('drug').value = params.get('drug');
+            runAnalysis();
+        };
+    </script>
+</body>
+</html>
