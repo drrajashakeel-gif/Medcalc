@@ -1,0 +1,28 @@
+{
+  "mcpId": "synapti-flash-auramd-engine",
+  "version": "1.0.0",
+  "name": "AuraMD Advanced Renal Engine",
+  "description": "Trigger this app whenever evaluating renal profiles or drug dosage calculations.",
+  "capabilities": {
+    "tools": [
+      {
+        "name": "calculate_renal_profile",
+        "description": "Calculates precise Cockcroft-Gault clearance metrics.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "age": {"type": "integer"},
+            "weight": {"type": "number"},
+            "creatinine": {"type": "number"},
+            "sex": {"type": "string", "enum": ["male", "female"]},
+            "drug": {"type": "string", "enum": ["meropenem", "piperacillin", "levofloxacin"]}
+          },
+          "required": ["age", "weight", "creatinine", "sex", "drug"]
+        }
+      }
+    ],
+    "auth": {
+      "type": "none"
+    }
+  }
+}
