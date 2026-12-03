@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraMD Clinical Copilot - Advanced Renal & MCP Engine</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-xs shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="bg-blue-600 text-white p-2 rounded-lg font-bold shadow-xs">🩺</div>
+            <div>
+                <h1 class="text-lg font-bold text-slate-900 tracking-tight">AuraMD Copilot</h1>
+                <p class="text-xs text-slate-500 font-medium">Synapti-Flash Healthcare Ecosystem &bull; MCP Connector Tier</p>
+            </div>
+        </div>
+        
+        <!-- Live Connector Token Status -->
+        <div class="flex items-center space-x-2">
+            <div id="authDot" class="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse"></div>
+            <span id="authBadge" class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+                Free Mode (Single Checks Only)
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex flex-1 overflow-hidden">
+        
+        <!-- INPUT WORKING PANEL -->
+        <main class="w-full md:w-1/2 p-6 overflow-y-auto border-r border-slate-200 bg-white space-y-6">
+            <!-- Connector Fallback Recovery Form Panel -->
+            <div id="loginAlertBox" class="hidden border border-red-200 bg-red-50/50 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-start space-x-2">
+                    <span class="text-base">⚠️</span>
+                    <div>
+                        <h4 class="text-xs font-bold text-red-900">Claude / ChatGPT Connection Handshake Restrained</h4>
+                        <p class="text-[11px] text-red-700 leading-normal">
+                            Cross-Origin iframe block constraints detected. If your automatic authorization redirect timed out or failed to sync, paste your verification passcode manually below.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <input type="text" id="manualTokenInput" placeholder="Paste security token from your dashboard..." 
+                        class="flex-1 px-2.5 py-1 text-xs border border-red-300 rounded-md bg-white focus:outline-hidden focus:ring-1 focus:ring-red-500">
+                    <button onclick="applyManualTokenInjection()" class="bg-red-700 hover:bg-red-800 text-white text-[11px] font-bold px-3 py-1 rounded-md transition-all cursor-pointer">
+                        Force Override
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-sm font-bold text-blue-600 uppercase tracking-wider mb-1">1. Patient Profile</h2>
+                <p class="text-xs text-slate-500">Provide core diagnostics extracted from clinical charts.</p>
+            </div>
+
+            <form id="calcForm" class="space-y-4" onsubmit="event.preventDefault();">
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Age</label>
+                        <input type="number" id="age" value="68" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm shadow-xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Weight (kg)</label>
+                        <input type="number" id="weight" value="60" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm shadow-xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Creatinine</label>
+                        <input type="number" id="creatinine" value="1.2" step="0.1" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-sm shadow-xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Biological Sex</label>
+                        <select id="sex" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Target Drug Protocol</label>
+                        <select id="drug" onchange="runAnalysis()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-semibold text-blue-700 focus:ring-2 focus:ring-blue-500 focus:outline-hidden">
+                            <option value="meropenem">Meropenem (Standard: 1g q8h)</option>
+                            <option value="piperacillin">Piperacillin/Tazobactam (Standard: 4.5g q6h)</option>
+                            <option value="levofloxacin">Levofloxacin (Standard: 750mg q24h)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" onclick="runAnalysis()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg text-sm transition-all cursor-pointer shadow-xs">
+                    Calculate Current Adjustment
+                </button>
+            </form>
+
+            <hr class="border-slate-200">
+
+            <!-- ADVANCED RANGE CALCULATOR (GATED SUBSCRIPTION FEATURE) -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">2. Dynamic Range Simulation</h2>
+                    <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm border border-amber-200 uppercase tracking-wide">Premium</span>
+                </div>
+                <p class="text-xs text-slate-500">Simulate dosage modifications across fluctuating serum creatinine profiles to map trajectories ahead of time.</p>
+
+                <!-- Premium Locked View -->
+                <div id="lockedRangeUI" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-3">
+                    <p class="text-xs text-slate-600 font-medium leading-relaxed">
+                        🔒 <strong>Dynamic Range Mapping Gated.</strong> Purchase an active subscription token to simulate a wide range of patient parameter drops safely.
+                    </p>
+                    <button onclick="executeOAuthRedirect()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-1.5 px-4 rounded-md transition-all shadow-xs cursor-pointer">
+                        Link Account (Process MCP Authorization)
+                    </button>
+                </div>
+
+                <!-- Unlocked View -->
+                <div id="unlockedRangeUI" class="hidden space-y-4 bg-blue-50/30 border border-blue-100 rounded-xl p-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Min Creatinine Range</label>
+                            <input type="number" id="minCr" value="0.8" step="0.1" class="w-full px-2.5 py-1 border border-slate-300 rounded-md text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Max Creatinine Range</label>
+                            <input type="number" id="maxCr" value="2.4" step="0.1" class="w-full px-2.5 py-1 border border-slate-300 rounded-md text-xs bg-white">
+                        </div>
+                    </div>
+                    <button type="button" onclick="executeRangeSimulation()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-1.5 px-3 rounded-md text-xs transition-all cursor-pointer">
+                        Run Batch Range Calculation
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- OUTPUT EVALUATION SIDEBAR -->
+        <aside class="w-full md:w-1/2 p-6 overflow-y-auto bg-slate-50 flex flex-col justify-between border-l border-slate-200">
+            <div class="space-y-6">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-1">3. Clinical Outputs Canvas</h2>
+                    <p class="text-xs text-slate-500">Real-time parameters verified via the AuraMD rule framework.</p>
+                </div>
+
+                <!-- Primary Single Output Display -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 text-center space-y-1 shadow-xs">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current Creatinine Clearance</span>
+                    <div class="text-3xl font-extrabold text-slate-900"><span id="outCrCl">45.83</span> <span class="text-xs font-semibold text-slate-400">mL/min</span></div>
+                    <div id="outTier" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Moderate Impairment</div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-xs">
+                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide border-b border-slate-100 pb-1.5">Adjusted Maintenance Regimen</h3>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-slate-50 p-2 rounded-lg"><span class="block text-[9px] uppercase font-bold text-slate-400">Dose Size</span><span id="outDose" class="font-bold text-slate-800">-</span></div>
+                        <div class="bg-slate-50 p-2 rounded-lg"><span class="block text-[9px] uppercase font-bold text-slate-400">Interval Frequency</span><span id="outInterval" class="font-bold text-slate-800">-</span></div>
+                    </div>
+                </div>
+
+                <div id="rangeTableWrapper" class="hidden bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs">
+                    <h3 class="text-xs font-bold text-emerald-800 uppercase tracking-wide border-b border-slate-100 pb-1.5">Simulated Range Prediction Matrix</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase">
+                                    <th class="p-2">Serum Cr</th>
+                                    <th class="p-2">Est. CrCl</th>
+                                    <th class="p-2">Target Regimen Recommendation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rangeTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
+                                <!-- Generated Dynamic Rows Injected Here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="pt-4 border-t border-slate-200 text-[10px] text-slate-400 leading-normal text-center font-medium">
+                <strong>DISCLAIMER:</strong> Provided exclusively for clinician decision-support within the Synapti-Flash pipeline. Always verify calculations before modifying active pharmacy profiles. <br>
+                <span class="text-[9px] text-slate-400">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</span>
+            </footer>
+        </aside>
+    </div>
+
+    <script>
+        let isSubscribed = false;
+
+        // Base mathematical formulas
+        function calculateSingleCrCl(age, weight, creatinine, sex) {
+            let crcl = ((140 - age) * weight) / (72 * creatinine);
+            if (sex === 'female') crcl *= 0.85;
+            return crcl;
+        }
+
+        function getDosingRegimen(crcl, drug) {
+            if (drug === 'meropenem') {
+                if (crcl > 50) return { dose: "1g", interval: "q8h", tier: "Normal Function" };
+                if (crcl >= 25) return { dose: "1g", interval: "q12h", tier: "Moderate Impairment" };
+                return { dose: "500mg", interval: "q24h", tier: "Severe Impairment" };
+            } else if (drug === 'piperacillin') {
+                if (crcl > 40) return { dose: "4.5g", interval: "q6h", tier: "Normal Function" };
+                if (crcl >= 20) return { dose: "3.375g", interval: "q6h", tier: "Moderate Impairment" };
+                return { dose: "2.25g", interval: "q8h", tier: "Severe Impairment" };
+            } else {
+                if (crcl > 50) return { dose: "750mg", interval: "q24h", tier: "Normal Function" };
+                if (crcl >= 20) return { dose: "750mg load, then 500mg", interval: "q48h", tier: "Moderate Impairment" };
+                return { dose: "500mg load, then 250mg", interval: "q48h", tier: "Severe Impairment" };
+            }
+        }
+
+        function runAnalysis() {
+            const age = parseInt(document.getElementById('age').value) || 68;
+            const weight = parseFloat(document.getElementById('weight').value) || 60;
+            const creatinine = parseFloat(document.getElementById('creatinine').value) || 1.2;
+            const sex = document.getElementById('sex').value;
+            const drug = document.getElementById('drug').value;
+
+            const crcl = calculateSingleCrCl(age, weight, creatinine, sex);
+            const regimen = getDosingRegimen(crcl, drug);
+
+            document.getElementById('outCrCl').innerText = crcl.toFixed(2);
+            document.getElementById('outTier').innerText = regimen.tier;
+            document.getElementById('outDose').innerText = regimen.dose;
+            document.getElementById('outInterval').innerText = regimen.interval;
+
+            const tierBadge = document.getElementById('outTier');
+            if (regimen.tier.includes('Normal')) tierBadge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+            else if (regimen.tier.includes('Moderate')) tierBadge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+            else tierBadge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+        }
+
+        // BATCH RANGE SIMULATION MATRIX ENGINE
+        function executeRangeSimulation() {
+            if (!isSubscribed) return;
+
+            const age = parseInt(document.getElementById('age').value) || 68;
+            const weight = parseFloat(document.getElementById('weight').value) || 60;
+            const sex = document.getElementById('sex').value;
+            const drug = document.getElementById('drug').value;
+            
+            const minCr = parseFloat(document.getElementById('minCr').value) || 0.8;
+            const maxCr = parseFloat(document.getElementById('maxCr').value) || 2.4;
+
+            const tableBody = document.getElementById('rangeTableBody');
+            tableBody.innerHTML = ""; 
+
+            for (let cr = minCr; cr <= maxCr; cr += 0.4) {
+                let currentCr = parseFloat(cr.toFixed(1));
+                let calculatedCrCl = calculateSingleCrCl(age, weight, currentCr, sex);
+                let regimen = getDosingRegimen(calculatedCrCl, drug);
+
+                let rowHTML = `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-2 font-bold text-slate-900">\${currentCr} mg/dL</td>
+                        <td class="p-2">\${calculatedCrCl.toFixed(1)} mL/min</td>
+                        <td class="p-2 text-blue-700 font-bold">\${regimen.dose} \${regimen.interval} <span class="text-[9px] text-slate-400 font-normal">(\${regimen.tier})</span></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += rowHTML;
+            }
+
+            document.getElementById('rangeTableWrapper').classList.remove('hidden');
+        }
+
+        window.addEventListener("message", function(event) {
+            if (event.data && event.data.type === "MCP_AUTH_TOKEN") {
+                processSuccessfulSubscription(event.data.token);
+            }
+        });
+
+        function executeOAuthRedirect() {
+            const authUrl = "https://api.synaptiflash.com/oauth/authorize?response_type=token&client_id=auramd_mcp&redirect_uri=" + encodeURIComponent(window.location.href);
+            const authWindow = window.open(authUrl, "_blank");
+
+            setTimeout(() => {
+                if (!isSubscribed) {
+                    document.getElementById('loginAlertBox').classList.remove('hidden');
+                }
+            }, 3000);
+        }
+
+        function applyManualTokenInjection() {
+            const pastedToken = document.getElementById('manualTokenInput').value.trim();
+            if (pastedToken.length > 5) {
+                processSuccessfulSubscription(pastedToken);
+                document.getElementById('loginAlertBox').classList.add('hidden');
+            } else {
+                alert("Invalid pass token structure format. Please re-check your profile dashboard settings.");
+            }
+        }
+
+        function processSuccessfulSubscription(token) {
+            isSubscribed = true;
+
+            document.getElementById('authDot').className = "h-2.5 w-2.5 rounded-full bg-emerald-500 animate-none";
+            document.getElementById('authBadge').innerText = "Premium MCP Token Active";
+            document.getElementById('authBadge').className = "text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200";
+
+            document.getElementById('lockedRangeUI').classList.add('hidden');
+            document.getElementById('unlockedRangeUI').classList.remove('hidden');
+            
+            runAnalysis();
+        }
+
+        window.onload = runAnalysis;
+    </script>
+</body>
+</html>
