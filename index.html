@@ -1,155 +1,265 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AuraMD Test Sandbox Panel</title>
-    <!-- Tailwind CSS for styling -->
-    <script src="https://jsdelivr.net"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>AuraMD | Creatinine Clearance Calculator</title>
+  <style>
+    :root {
+      --navy:#0f172a; --blue:#2563eb; --teal:#0f766e; --ink:#1e293b;
+      --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9; --white:#fff;
+      --good:#dcfce7; --good-ink:#166534; --warn:#fef3c7; --warn-ink:#92400e;
+      --bad:#fee2e2; --bad-ink:#991b1b;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .shell { max-width:1120px; margin:0 auto; padding:24px; min-height:100vh; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; background:var(--white); border:1px solid var(--line); border-radius:18px; padding:18px 22px; box-shadow:0 2px 8px #0f172a0a; }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .logo { width:44px; height:44px; display:grid; place-items:center; border-radius:13px; background:#e0f2fe; font-size:23px; }
+    h1 { margin:0; font-size:19px; letter-spacing:-.02em; color:var(--navy); }
+    .sub { margin:4px 0 0; color:var(--teal); font-size:12px; font-weight:700; }
+    .tag { border:1px solid #bae6fd; color:#075985; background:#f0f9ff; border-radius:999px; padding:7px 11px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:18px; margin-top:18px; align-items:start; }
+    .panel { background:var(--white); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 2px 8px #0f172a08; }
+    h2 { margin:0 0 6px; color:var(--navy); font-size:15px; }
+    .hint { margin:0 0 20px; color:var(--muted); font-size:12px; line-height:1.5; }
+    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    label { display:block; color:#475569; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.055em; margin-bottom:7px; }
+    input,select { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:11px 12px; font:inherit; font-size:14px; color:var(--ink); background:#fff; outline:none; }
+    input:focus,select:focus { border-color:#3b82f6; box-shadow:0 0 0 3px #3b82f61c; }
+    .unit { color:var(--muted); font-size:11px; margin-top:5px; }
+    .divider { border:0; border-top:1px solid var(--line); margin:22px 0; }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:18px; }
+    button { border:0; border-radius:10px; padding:10px 14px; font-weight:750; font-size:12px; cursor:pointer; }
+    .primary { background:var(--blue); color:white; }
+    .secondary { background:#e2e8f0; color:#334155; }
+    .result { text-align:center; border:1px solid #bfdbfe; background:linear-gradient(180deg,#eff6ff,#fff); border-radius:15px; padding:22px 16px; }
+    .eyebrow { color:#64748b; text-transform:uppercase; font-size:10px; font-weight:800; letter-spacing:.09em; }
+    .number { margin:7px 0 2px; color:var(--navy); font-size:42px; line-height:1.1; font-weight:850; letter-spacing:-.04em; }
+    .unit-large { color:#64748b; font-size:12px; }
+    .status { display:inline-block; margin-top:12px; border-radius:999px; padding:6px 11px; font-size:11px; font-weight:800; background:#e2e8f0; color:#334155; }
+    .status.good { background:var(--good); color:var(--good-ink); }
+    .status.warn { background:var(--warn); color:var(--warn-ink); }
+    .status.bad { background:var(--bad); color:var(--bad-ink); }
+    .formula { margin-top:14px; padding:12px; border-radius:11px; background:#f8fafc; color:#475569; font-size:11px; line-height:1.55; }
+    .range-head { display:flex; justify-content:space-between; align-items:end; gap:10px; margin-bottom:12px; }
+    .range-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .table-wrap { overflow:auto; max-height:310px; border:1px solid var(--line); border-radius:11px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th,td { padding:10px 11px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th { position:sticky; top:0; background:#f8fafc; color:#64748b; font-size:10px; text-transform:uppercase; letter-spacing:.05em; }
+    tr:last-child td { border-bottom:0; }
+    .notice { margin-top:16px; padding:13px 14px; border:1px solid #fcd34d; border-radius:12px; background:#fffbeb; color:#78350f; font-size:11px; line-height:1.55; }
+    .error { min-height:17px; margin-top:10px; color:#b91c1c; font-size:12px; font-weight:650; }
+    footer { color:#94a3b8; text-align:center; font-size:10px; margin:18px 0 4px; line-height:1.5; }
+    @media (max-width:760px) {
+      .shell { padding:13px; } header { padding:15px; align-items:flex-start; } .tag { display:none; }
+      .layout { grid-template-columns:1fr; } .panel { padding:17px; }
+      .number { font-size:38px; }
+    }
+    @media (max-width:380px) { .fields { grid-template-columns:1fr; } }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen flex flex-col p-4">
-
-    <!-- Top Navigation Header -->
-    <header class="bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between mb-4 shadow-xs">
-        <div class="flex items-center space-x-3">
-            <span class="text-xl">🩺</span>
-            <div>
-                <h1 class="text-base font-bold text-slate-900">AuraMD Test Sandbox</h1>
-                <p class="text-xs text-emerald-600 font-semibold flex items-center">
-                    <span class="h-2 w-2 rounded-full bg-emerald-500 inline-block mr-1.5 animate-pulse"></span>
-                    Live Local MCP Frame Unlocked (No Auth)
-                </p>
-            </div>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🩺</div>
+        <div>
+          <h1>AuraMD · Creatinine Clearance</h1>
+          <p class="sub">Cockcroft–Gault calculator · Demonstration tool</p>
         </div>
+      </div>
+      <span class="tag">LOCAL CALCULATION · NO DATA UPLOAD</span>
     </header>
 
-    <!-- Main Dynamic Layout -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-hidden">
-        
-        <!-- Controls Column -->
-        <main class="bg-white border border-slate-200 rounded-xl p-5 overflow-y-auto space-y-5 shadow-xs">
-            <div>
-                <h2 class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">1. Patient Profile</h2>
-                <p class="text-xs text-slate-500">Provide metrics or modify sliders to trigger real-time updates.</p>
-            </div>
+    <main class="layout">
+      <section class="panel" aria-labelledby="profileTitle">
+        <h2 id="profileTitle">Patient profile</h2>
+        <p class="hint">Enter current patient measurements. Serum creatinine must be entered in mg/dL.</p>
+        <div class="fields">
+          <div>
+            <label for="age">Age</label>
+            <input id="age" type="number" min="18" max="120" step="1" value="68" inputmode="numeric">
+            <div class="unit">Years</div>
+          </div>
+          <div>
+            <label for="weight">Body weight</label>
+            <input id="weight" type="number" min="1" max="400" step="0.1" value="60" inputmode="decimal">
+            <div class="unit">kg · selected weight must be clinically appropriate</div>
+          </div>
+          <div>
+            <label for="creatinine">Serum creatinine</label>
+            <input id="creatinine" type="number" min="0.01" max="30" step="0.01" value="1.2" inputmode="decimal">
+            <div class="unit">mg/dL</div>
+          </div>
+          <div>
+            <label for="sex">Sex coefficient</label>
+            <select id="sex">
+              <option value="male">Male (× 1.00)</option>
+              <option value="female">Female (× 0.85)</option>
+            </select>
+            <div class="unit">As used in the classic equation</div>
+          </div>
+        </div>
 
-            <form id="calcForm" class="space-y-4" onsubmit="event.preventDefault();">
-                <div class="grid grid-cols-3 gap-2">
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Age</label>
-                        <input type="number" id="age" value="68" oninput="runAnalysis(); executeRangeSimulation();" class="w-full border border-slate-200 rounded-md p-1.5 text-sm focus:outline-blue-500">
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Wt (kg)</label>
-                        <input type="number" id="weight" value="60" oninput="runAnalysis(); executeRangeSimulation();" class="w-full border border-slate-200 rounded-md p-1.5 text-sm focus:outline-blue-500">
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Creatinine</label>
-                        <input type="number" id="creatinine" value="1.2" step="0.1" oninput="runAnalysis(); executeRangeSimulation();" class="w-full border border-slate-200 rounded-md p-1.5 text-sm focus:outline-blue-500">
-                    </div>
-                </div>
+        <hr class="divider">
 
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Biological Sex</label>
-                        <select id="sex" onchange="runAnalysis(); executeRangeSimulation();" class="w-full border border-slate-200 rounded-md p-1.5 bg-white text-sm focus:outline-blue-500">
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-500 uppercase block mb-1">Medication Profile</label>
-                        <select id="drug" onchange="runAnalysis(); executeRangeSimulation();" class="w-full border border-slate-200 rounded-md p-1.5 bg-white text-sm font-semibold text-blue-600 focus:outline-blue-500">
-                            <option value="meropenem">Meropenem (1g q8h)</option>
-                            <option value="piperacillin">Piperacillin/Tazobactam (4.5g q6h)</option>
-                            <option value="levofloxacin">Levofloxacin (750mg q24h)</option>
-                        </select>
-                    </div>
-                </div>
-            </form>
+        <div class="range-head">
+          <div>
+            <h2>Creatinine range simulation</h2>
+            <p class="hint" style="margin:4px 0 0">Explore how changing serum creatinine changes estimated CrCl.</p>
+          </div>
+        </div>
+        <div class="range-fields">
+          <div>
+            <label for="minCr">Minimum SCr</label>
+            <input id="minCr" type="number" min="0.01" max="30" step="0.1" value="0.8">
+          </div>
+          <div>
+            <label for="maxCr">Maximum SCr</label>
+            <input id="maxCr" type="number" min="0.01" max="30" step="0.1" value="2.4">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="updateBtn" type="button">Update calculation</button>
+          <button class="secondary" id="resetBtn" type="button">Reset values</button>
+          <button class="secondary" id="copyBtn" type="button">Copy result</button>
+        </div>
+        <div id="error" class="error" role="alert" aria-live="polite"></div>
+      </section>
 
-            <hr class="border-slate-200">
+      <section class="panel" aria-label="Calculation results">
+        <div class="result" aria-live="polite">
+          <div class="eyebrow">Estimated creatinine clearance</div>
+          <div class="number"><span id="outCrCl">50.0</span></div>
+          <div class="unit-large">mL/min · Cockcroft–Gault</div>
+          <span id="outTier" class="status warn">Interpret in clinical context</span>
+        </div>
+        <div class="formula">
+          <strong>Equation:</strong> CrCl = [(140 − age) × weight (kg)] ÷ [72 × SCr (mg/dL)]<br>
+          Female coefficient: multiply result by 0.85.
+        </div>
 
-            <!-- UNLOCKED SIMULATION AREA -->
-            <div class="space-y-3">
-                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider">2. Dynamic Range Simulation</h2>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Min Creatinine</label>
-                        <input type="number" id="minCr" value="0.8" step="0.1" oninput="executeRangeSimulation()" class="w-full border border-slate-200 rounded-md p-1 text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Max Creatinine</label>
-                        <input type="number" id="maxCr" value="2.4" step="0.1" oninput="executeRangeSimulation()" class="w-full border border-slate-200 rounded-md p-1 text-xs">
-                    </div>
-                </div>
-            </div>
-        </main>
+        <hr class="divider">
 
-        <!-- Calculations & Table Column -->
-        <aside class="bg-slate-100 border border-slate-200 rounded-xl p-5 overflow-y-auto space-y-4 shadow-xs flex flex-col justify-between">
-            <div class="space-y-4">
-                <div class="bg-white border border-slate-200 p-4 rounded-xl text-center shadow-2xs">
-                    <span class="text-[9px] uppercase font-bold text-slate-400 block mb-0.5">Current Creatinine Clearance</span>
-                    <div class="text-3xl font-black text-slate-800"><span id="outCrCl">45.83</span> <span class="text-xs font-normal text-slate-400">mL/min</span></div>
-                    <span id="outTier" class="text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mt-1 bg-amber-100 text-amber-800">Moderate Impairment</span>
-                </div>
+        <div class="range-head">
+          <div>
+            <h2>Simulation matrix</h2>
+            <p class="hint" style="margin:4px 0 0">Calculated values only; no medication dose is generated.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Serum Cr (mg/dL)</th><th>Estimated CrCl (mL/min)</th></tr></thead>
+            <tbody id="rangeTableBody"></tbody>
+          </table>
+        </div>
 
-                <!-- Adjusted Target Outputs -->
-                <div class="bg-white p-4 rounded-xl text-xs space-y-2 border border-slate-200 shadow-2xs">
-                    <span class="font-bold text-slate-800 block border-b border-slate-100 pb-1 mb-1 uppercase tracking-wider text-[10px]">Adjusted Maintenance Regimen</span>
-                    <div class="flex justify-between"><span>Dose Size:</span><span id="outDose" class="font-bold text-blue-700">-</span></div>
-                    <div class="flex justify-between"><span>Interval Frequency:</span><span id="outInterval" class="font-bold text-blue-700">-</span></div>
-                </div>
+        <div class="notice">
+          <strong>Clinical safety notice:</strong> This calculator is an adjunct, not a prescribing tool. The Cockcroft–Gault estimate may be unreliable in acute kidney injury or changing renal function, pregnancy, extremes of body size, oedema, cachexia, or unusual muscle mass. Confirm units, assess the patient's clinical state, and consult the relevant drug-specific prescribing information and local guidance before making treatment decisions. This page does not provide antibiotic dosing recommendations.
+        </div>
+      </section>
+    </main>
+    <footer>AuraMD demonstration calculator · Calculations run locally in this browser. No patient information is transmitted by this page.</footer>
+  </div>
 
-                <!-- Range Prediction Matrix Table -->
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-2">
-                    <span class="font-bold text-emerald-800 block border-b border-slate-100 pb-1 mb-1 uppercase tracking-wider text-[10px]">Simulated Prediction Matrix</span>
-                    <div class="max-h-48 overflow-y-auto">
-                        <table class="w-full text-left border-collapse text-[11px]">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[9px]">
-                                    <th class="p-1.5">Serum Cr</th>
-                                    <th class="p-1.5">Est. CrCl</th>
-                                    <th class="p-1.5">Recommended Regimen</th>
-                                </tr>
-                            </thead>
-                            <tbody id="rangeTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
-                                <!-- JavaScript will populate ranges instantly here -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+  <script>
+    "use strict";
 
-            <footer class="pt-4 text-[10px] text-slate-400 leading-tight text-center">
-                <strong>TEST ENVIRONMENT DISCLAIMER:</strong> Provided exclusively for demonstration testing verification rules.
-            </footer>
-        </aside>
-    </div>
+    const $ = (id) => document.getElementById(id);
+    const defaults = { age: "68", weight: "60", creatinine: "1.2", sex: "male", minCr: "0.8", maxCr: "2.4" };
 
-    <script>
-        function calculateSingleCrCl(age, weight, creatinine, sex) {
-            let crcl = ((140 - age) * weight) / (72 * creatinine);
-            if (sex === 'female') crcl *= 0.85;
-            return crcl;
-        }
+    function readInputs() {
+      return {
+        age: Number($("age").value),
+        weight: Number($("weight").value),
+        creatinine: Number($("creatinine").value),
+        sex: $("sex").value,
+        minCr: Number($("minCr").value),
+        maxCr: Number($("maxCr").value)
+      };
+    }
 
-        function getDosingRegimen(crcl, drug) {
-            if (drug === 'meropenem') {
-                if (crcl > 50) return { dose: "1g", interval: "q8h", tier: "Normal Function", bg: "bg-emerald-100 text-emerald-800" };
-                if (crcl >= 25) return { dose: "1g", interval: "q12h", tier: "Moderate Impairment", bg: "bg-amber-100 text-amber-800" };
-                return { dose: "500mg", interval: "q24h", tier: "Severe Impairment", bg: "bg-rose-100 text-rose-800" };
-            } else if (drug === 'piperacillin') {
-                if (crcl > 40) return { dose: "4.5g", interval: "q6h", tier: "Normal Function", bg: "bg-emerald-100 text-emerald-800" };
-                if (crcl >= 20) return { dose: "3.375g", interval: "q6h", tier: "Moderate Impairment", bg: "bg-amber-100 text-amber-800" };
-                return { dose: "2.25g", interval: "q8h", tier: "Severe Impairment", bg: "bg-rose-100 text-rose-800" };
-            } else {
-                if (crcl > 50) return { dose: "750mg", interval: "q24h", tier: "Normal Function", bg: "bg-emerald-100 text-emerald-800" };
-                return { dose: "750mg load, then 500mg", interval: "q48h", tier: "Moderate Impairment", bg: "bg-amber-100 text-amber-800" };
-            }
-        }
+    function validate(v) {
+      if (!Number.isFinite(v.age) || v.age < 18 || v.age > 120) return "Enter an age between 18 and 120 years.";
+      if (!Number.isFinite(v.weight) || v.weight <= 0 || v.weight > 400) return "Enter a valid body weight in kg.";
+      if (!Number.isFinite(v.creatinine) || v.creatinine <= 0 || v.creatinine > 30) return "Enter serum creatinine in mg/dL (greater than 0).";
+      if (!Number.isFinite(v.minCr) || !Number.isFinite(v.maxCr) || v.minCr <= 0 || v.maxCr <= 0) return "Enter valid minimum and maximum serum creatinine values in mg/dL.";
+      if (v.minCr > v.maxCr) return "Minimum serum creatinine cannot exceed maximum serum creatinine.";
+      if (v.maxCr > 30) return "Maximum serum creatinine must be 30 mg/dL or lower.";
+      return "";
+    }
 
-        function runAnalysis() {
-            const age = parseInt(document.getElementById('age').value) || 68;
-            const weight = parseFloat(document.getElementById('weight').value) || 60;
+    function calculateCrCl(age, weight, creatinine, sex) {
+      const base = ((140 - age) * weight) / (72 * creatinine);
+      return sex === "female" ? base * 0.85 : base;
+    }
+
+    function interpretCrCl(value) {
+      if (value >= 90) return { label: "≥90 · Interpret with other kidney markers", cls: "good" };
+      if (value >= 60) return { label: "60–89 · Interpret with other kidney markers", cls: "good" };
+      if (value >= 30) return { label: "30–59 · Reduced estimate", cls: "warn" };
+      if (value >= 15) return { label: "15–29 · Markedly reduced estimate", cls: "bad" };
+      return { label: "<15 · Very markedly reduced estimate", cls: "bad" };
+    }
+
+    function render() {
+      const v = readInputs();
+      const error = validate(v);
+      $("error").textContent = error;
+      if (error) return;
+
+      const current = calculateCrCl(v.age, v.weight, v.creatinine, v.sex);
+      $("outCrCl").textContent = Number.isFinite(current) ? current.toFixed(1) : "—";
+      const tier = interpretCrCl(current);
+      $("outTier").textContent = tier.label;
+      $("outTier").className = "status " + tier.cls;
+
+      const count = 9;
+      const values = Array.from({ length: count }, (_, i) =>
+        v.minCr + (v.maxCr - v.minCr) * (i / (count - 1))
+      );
+      $("rangeTableBody").innerHTML = values.map((scr) => {
+        const crcl = calculateCrCl(v.age, v.weight, scr, v.sex);
+        const currentRow = Math.abs(scr - v.creatinine) < 0.0001;
+        return `<tr${currentRow ? ' style="background:#eff6ff;font-weight:800"' : ""}>
+          <td>${scr.toFixed(2)}</td><td>${crcl.toFixed(1)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function reset() {
+      Object.entries(defaults).forEach(([key, value]) => { $(key).value = value; });
+      render();
+    }
+
+    async function copyResult() {
+      const v = readInputs();
+      const error = validate(v);
+      if (error) { $("error").textContent = error; return; }
+      const result = calculateCrCl(v.age, v.weight, v.creatinine, v.sex);
+      const text = `AuraMD Cockcroft–Gault estimate\nAge: ${v.age} years\nWeight: ${v.weight} kg\nSerum creatinine: ${v.creatinine} mg/dL\nSex coefficient: ${v.sex}\nEstimated CrCl: ${result.toFixed(1)} mL/min\nFor clinical decision support only; verify inputs and clinical context.`;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("error").style.color = "#166534";
+        $("error").textContent = "Result copied.";
+      } catch (_) {
+        $("error").style.color = "#b91c1c";
+        $("error").textContent = "Clipboard access unavailable in this browser.";
+      }
+    }
+
+    ["age", "weight", "creatinine", "sex", "minCr", "maxCr"].forEach((id) => {
+      $(id).addEventListener("input", render);
+      $(id).addEventListener("change", render);
+    });
+    $("updateBtn").addEventListener("click", render);
+    $("resetBtn").addEventListener("click", reset);
+    $("copyBtn").addEventListener("click", copyResult);
+    render();
+  </script>
+</body>
+</html>
